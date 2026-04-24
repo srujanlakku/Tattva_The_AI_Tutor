@@ -1,0 +1,69 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id               String            @id @default(cuid())
+  name             String
+  email            String            @unique
+  password         String
+  role             String            @default("student")
+  grade            String?
+  school           String?
+  avatar           String?
+  streak           Int               @default(0)
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+  subjectProgress  SubjectProgress[]
+  chatMessages     ChatMessage[]
+  userAssignments  UserAssignment[]
+}
+
+model SubjectProgress {
+  id          String   @id @default(cuid())
+  userId      String
+  subjectName String
+  topicName   String
+  progress    Int      @default(0)
+  updatedAt   DateTime @updatedAt
+  user        User     @relation(fields: [userId], references: [id])
+
+  @@unique([userId, subjectName])
+}
+
+model ChatMessage {
+  id        String   @id @default(cuid())
+  userId    String
+  role      String
+  content   String
+  timestamp DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id])
+}
+
+model Assignment {
+  id              String           @id @default(cuid())
+  title           String
+  subject         String
+  dueDate         DateTime
+  createdAt       DateTime         @default(now())
+  userAssignments UserAssignment[]
+}
+
+model UserAssignment {
+  id           String     @id @default(cuid())
+  userId       String
+  assignmentId String
+  status       String     @default("pending")
+  score        Int?
+  feedback     String?
+  submittedAt  DateTime?
+  user         User       @relation(fields: [userId], references: [id])
+  assignment   Assignment @relation(fields: [assignmentId], references: [id])
+
+  @@unique([userId, assignmentId])
+}
